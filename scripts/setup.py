@@ -19,12 +19,14 @@ def main():
         raise SystemExit('Passwords did not match. No configuration was written.')
     salt = secrets.token_bytes(16)
     digest = hashlib.scrypt(password.encode(),salt=salt,n=16384,r=8,p=1)
+    db_password = secrets.token_urlsafe(24)
     values = {
         'MASTER_KEY':base64.b64encode(secrets.token_bytes(32)).decode(),
         'SESSION_SECRET':secrets.token_urlsafe(48),
         'OWNER_PASSWORD_HASH':salt.hex()+':'+digest.hex(),
         'OWNER_NAME':'Darshu',
-        'DATABASE_URL':'postgresql+psycopg://metadata:metadata@localhost:5432/metadata',
+        'POSTGRES_PASSWORD':db_password,
+        'DATABASE_URL':f'postgresql+psycopg://metadata:{db_password}@localhost:5432/metadata',
         'ALLOWED_ORIGIN':'http://localhost:8080',
         'COOKIE_SECURE':'false',
         'READ_API_TOKEN':'',
