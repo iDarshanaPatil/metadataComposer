@@ -6,22 +6,23 @@ using MetadataComposer.Configuration;
 
 namespace MetadataComposer.Security;
 
-public sealed record SessionData(double Expires, string Csrf);
+public sealed record SessionData(double Expires, string Csrf, int UserId);
 
 /// <summary>
-/// Session cookies are <c>base64url(json).hex(hmac-sha256)</c> carrying an expiry and the
-/// CSRF token that mutations must echo in <c>X-CSRF-Token</c>.
+/// Session cookies are <c>base64url(json).hex(hmac-sha256)</c> carrying an expiry, the user id
+/// and the CSRF token that mutations must echo in <c>X-CSRF-Token</c>.
 /// </summary>
 public sealed class SessionTokens(AppSettings settings, TimeProvider time)
 {
     public const string CookieName = "metadata_session";
     public static readonly TimeSpan Lifetime = TimeSpan.FromHours(8);
 
-    public string Create()
+    public string Create(int userId)
     {
         var payload = JsonSerializer.Serialize(new
         {
             expires = Now() + Lifetime.TotalSeconds,
+            uid = userId,
             csrf = Base64Url.EncodeToString(RandomNumberGenerator.GetBytes(24)),
         });
         var encoded = Convert.ToBase64String(Encoding.UTF8.GetBytes(payload)).Replace('+', '-').Replace('/', '_');
@@ -39,7 +40,8 @@ public sealed class SessionTokens(AppSettings settings, TimeProvider time)
             using var json = JsonDocument.Parse(Convert.FromBase64String(base64));
             var expires = json.RootElement.GetProperty("expires").GetDouble();
             var csrf = json.RootElement.GetProperty("csrf").GetString();
-            return csrf is null || expires < Now() ? null : new SessionData(expires, csrf);
+            var userId = json.RootElement.GetProperty("uid").GetInt32();
+            return csrf is null || expires < Now() ? null : new SessionData(expires, csrf, userId);
         }
         catch (Exception e) when (e is FormatException or JsonException or KeyNotFoundException or InvalidOperationException)
         {

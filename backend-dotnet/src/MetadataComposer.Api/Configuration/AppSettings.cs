@@ -4,8 +4,10 @@ public sealed class AppSettings
 {
     public required string ConnectionString { get; init; }
     public required byte[] MasterKey { get; init; }
-    public required string OwnerName { get; init; }
-    public required string OwnerPasswordHash { get; init; }
+    public required string GoogleClientId { get; init; }
+    public required string GoogleClientSecret { get; init; }
+    /// <summary>The Google account that owns orgs created before accounts existed, and that the read API token acts as.</summary>
+    public required string OwnerEmail { get; init; }
     public required string SessionSecret { get; init; }
     public required bool CookieSecure { get; init; }
     public required string AllowedOrigin { get; init; }
@@ -38,8 +40,9 @@ public sealed class AppSettings
             ConnectionString = DatabaseUrl.ToConnectionString(
                 config["DATABASE_URL"] ?? "postgresql://metadata:metadata@localhost:5432/metadata"),
             MasterKey = masterKey,
-            OwnerName = config["OWNER_NAME"] ?? "Darshu",
-            OwnerPasswordHash = Required("OWNER_PASSWORD_HASH"),
+            GoogleClientId = Required("GOOGLE_CLIENT_ID"),
+            GoogleClientSecret = Required("GOOGLE_CLIENT_SECRET"),
+            OwnerEmail = (config["OWNER_EMAIL"] ?? "").Trim().ToLowerInvariant(),
             SessionSecret = sessionSecret,
             CookieSecure = ParseBool("COOKIE_SECURE", config["COOKIE_SECURE"] ?? "false"),
             AllowedOrigin = config["ALLOWED_ORIGIN"] ?? "http://localhost:5173",

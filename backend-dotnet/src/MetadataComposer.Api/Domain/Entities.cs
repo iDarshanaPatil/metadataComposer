@@ -1,8 +1,20 @@
 namespace MetadataComposer.Domain;
 
+public sealed class User
+{
+    public int Id { get; set; }
+    public string GoogleSub { get; set; } = "";
+    public string Email { get; set; } = "";
+    public string Name { get; set; } = "";
+    public string? PictureUrl { get; set; }
+    public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
+}
+
 public sealed class Org
 {
     public int Id { get; set; }
+    /// <summary>Null only for orgs created before accounts existed, until the owner claims them.</summary>
+    public int? UserId { get; set; }
     public string Name { get; set; } = "";
     public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
 }

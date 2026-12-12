@@ -1,15 +1,30 @@
 using MetadataComposer.Data;
 using MetadataComposer.Domain;
 using MetadataComposer.Infrastructure;
+using MetadataComposer.Security;
 using Microsoft.EntityFrameworkCore;
 
 namespace MetadataComposer.Services;
 
-/// <summary>Resolves org/app/namespace path segments, optionally locking the app row for the transaction.</summary>
-public sealed class Scopes(MetadataDbContext db)
+/// <summary>
+/// Resolves org/app/namespace path segments within the current user's workspace, optionally
+/// locking the app row for the transaction.
+/// </summary>
+public sealed class Scopes(MetadataDbContext db, CurrentUserAccessor current)
 {
+    public int UserId => current.User.Id;
+
+    public IQueryable<Org> Orgs
+    {
+        get
+        {
+            var userId = UserId;
+            return db.Orgs.Where(o => o.UserId == userId);
+        }
+    }
+
     public async Task<Org> Org(string name) =>
-        await db.Orgs.SingleOrDefaultAsync(o => o.Name == name) ?? throw ApiException.NotFound("Org not found");
+        await Orgs.SingleOrDefaultAsync(o => o.Name == name) ?? throw ApiException.NotFound("Org not found");
 
     public async Task<(Org Org, App App)> App(string orgName, string appName, bool lockApp = false)
     {

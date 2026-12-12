@@ -13,7 +13,7 @@ public static class WorkspaceEndpoints
 {
     public static void MapWorkspaceEndpoints(this IEndpointRouteBuilder routes)
     {
-        var v1 = routes.MapGroup("/api/v1").RequireOwner().AddEndpointFilter<UnitOfWorkFilter>();
+        var v1 = routes.MapGroup("/api/v1").RequireUser().AddEndpointFilter<UnitOfWorkFilter>();
         MapOrgs(v1);
         MapNamespaces(v1);
         MapVariables(v1);

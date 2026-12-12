@@ -17,20 +17,6 @@ public sealed class NamedRequest
     }
 }
 
-public sealed class LoginRequest
-{
-    public string? Password { get; init; }
-
-    public string Validated()
-    {
-        var errors = new RequestErrors();
-        if (errors.Required("password", Password) && Password!.Length > 1024)
-            errors.Add("password", "String should have at most 1024 characters");
-        errors.ThrowIfAny();
-        return Password!;
-    }
-}
-
 public sealed class DeleteOrgRequest
 {
     public string? Confirmation { get; init; }

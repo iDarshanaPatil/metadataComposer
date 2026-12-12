@@ -4,7 +4,7 @@ using Npgsql;
 
 namespace MetadataComposer.Tests;
 
-/// <summary>Ported from the Python backend's tests/test_rules.py.</summary>
+/// <summary>Workspace rules: naming, revisions, refs, copying, CSRF and database guards.</summary>
 public sealed class RulesTests(ApiFactory factory) : ApiTest(factory)
 {
     [DatabaseFact]

@@ -6,15 +6,15 @@ public static class DatabaseUrl
 {
     /// <summary>
     /// Accepts either an Npgsql connection string or a URL such as
-    /// <c>postgresql+psycopg://user:pass@host:5432/db?sslmode=require</c>,
-    /// the format the shared <c>.env</c> file uses.
+    /// <c>postgresql://user:pass@host:5432/db?sslmode=require</c>, including legacy
+    /// <c>postgresql+psycopg://</c> URLs from existing .env files.
     /// </summary>
     public static string ToConnectionString(string value)
     {
         if (!value.Contains("://")) return value;
 
         var uri = new Uri(value);
-        if (!uri.Scheme.StartsWith("postgres", StringComparison.OrdinalIgnoreCase))
+        if (uri.Scheme is not ("postgresql" or "postgres" or "postgresql+psycopg"))
             throw new InvalidOperationException("DATABASE_URL must be a PostgreSQL URL");
 
         var builder = new NpgsqlConnectionStringBuilder

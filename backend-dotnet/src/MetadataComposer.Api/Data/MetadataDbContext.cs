@@ -11,6 +11,7 @@ namespace MetadataComposer.Data;
 /// </summary>
 public sealed class MetadataDbContext(DbContextOptions<MetadataDbContext> options) : DbContext(options)
 {
+    public DbSet<User> Users => Set<User>();
     public DbSet<Org> Orgs => Set<Org>();
     public DbSet<App> Apps => Set<App>();
     public DbSet<Namespace> Namespaces => Set<Namespace>();
@@ -20,6 +21,7 @@ public sealed class MetadataDbContext(DbContextOptions<MetadataDbContext> option
     protected override void OnModelCreating(ModelBuilder model)
     {
         model.UseSerialColumns();
+        model.Entity<User>().ToTable("users");
         model.Entity<Org>().ToTable("orgs");
         model.Entity<App>().ToTable("apps");
         model.Entity<Namespace>().ToTable("namespaces");

@@ -11,7 +11,7 @@ public sealed class WorkspaceQueries(MetadataDbContext db, Scopes scopes)
     private const int HistoryPageSize = 100;
     private const int TreeValueLength = 32;
 
-    public Task<List<OrgSummary>> Orgs() => db.Orgs.AsNoTracking()
+    public Task<List<OrgSummary>> Orgs() => scopes.Orgs.AsNoTracking()
         .OrderBy(o => o.Name)
         .Select(o => new OrgSummary(o.Id, o.Name, db.Apps.Count(a => a.OrgId == o.Id)))
         .ToListAsync();
@@ -113,11 +113,15 @@ public sealed class WorkspaceQueries(MetadataDbContext db, Scopes scopes)
     /// <summary>The whole workspace as a hierarchy. Sorting happens in SQL to keep the database collation.</summary>
     public async Task<TreeNode> Tree()
     {
-        var orgs = await db.Orgs.AsNoTracking().OrderBy(o => o.Name).ToListAsync();
-        var apps = (await db.Apps.AsNoTracking().OrderBy(a => a.Name).ToListAsync()).ToLookup(a => a.OrgId);
-        var namespaces = (await db.Namespaces.AsNoTracking()
+        var mine = scopes.Orgs.Select(o => o.Id);
+        var orgs = await scopes.Orgs.AsNoTracking().OrderBy(o => o.Name).ToListAsync();
+        var apps = (await db.Apps.AsNoTracking().Where(a => mine.Contains(a.OrgId))
+            .OrderBy(a => a.Name).ToListAsync()).ToLookup(a => a.OrgId);
+        var namespaces = (await db.Namespaces.AsNoTracking().Where(n => mine.Contains(n.OrgId))
             .OrderBy(n => n.Name != Namespace.Default).ThenBy(n => n.Name).ToListAsync()).ToLookup(n => n.AppId);
-        var variables = (await db.Variables.AsNoTracking().OrderBy(v => v.Key).ToListAsync()).ToLookup(v => v.NamespaceId);
+        var variables = (await db.Variables.AsNoTracking()
+            .Where(v => db.Apps.Any(a => a.Id == v.AppId && mine.Contains(a.OrgId)))
+            .OrderBy(v => v.Key).ToListAsync()).ToLookup(v => v.NamespaceId);
 
         var root = new TreeNode("root", "root", "Workspace", []);
         foreach (var org in orgs)

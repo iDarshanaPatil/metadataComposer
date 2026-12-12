@@ -16,8 +16,10 @@ builder.Services.AddSingleton(settings);
 builder.Services.AddSingleton(TimeProvider.System);
 builder.Services.AddSingleton<SecretCipher>();
 builder.Services.AddSingleton<SessionTokens>();
-builder.Services.AddSingleton<OwnerAuthentication>();
-builder.Services.AddSingleton<LoginThrottle>();
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddHttpClient<GoogleSignIn>(client => client.Timeout = TimeSpan.FromSeconds(15));
+builder.Services.AddScoped<UserAuthentication>();
+builder.Services.AddScoped<CurrentUserAccessor>();
 builder.Services.AddDbContext<MetadataDbContext>(options => options.UseNpgsql(settings.ConnectionString));
 
 builder.Services.AddScoped<Scopes>();
@@ -42,7 +44,7 @@ await DatabaseMigrator.MigrateAsync(app.Services);
 app.UseApiErrors();
 app.UseRequestSafety(settings);
 app.UseRouting();
-app.UseOwnerAuthentication();
+app.UseUserAuthentication();
 app.MapAuthEndpoints();
 app.MapWorkspaceEndpoints();
 

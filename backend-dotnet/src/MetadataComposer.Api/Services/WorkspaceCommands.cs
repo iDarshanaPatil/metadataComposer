@@ -11,7 +11,7 @@ public sealed class WorkspaceCommands(MetadataDbContext db, Scopes scopes, Audit
 {
     public async Task<NameResponse> CreateOrg(string name, string actor)
     {
-        var org = new Org { Name = name };
+        var org = new Org { UserId = scopes.UserId, Name = name };
         db.Orgs.Add(org);
         await db.SaveChangesAsync();
         audit.Record(org, null, null, actor, HistoryActions.Create, key: org.Name);
